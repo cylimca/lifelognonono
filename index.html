@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Life Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF9500">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tracker">
+    <meta name="description" content="游戏与阅读追踪器 - 记录连击与阅读进度">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="ios-header">
+            <div class="header-content">
+                <button class="icon-btn" id="backBtn" aria-label="返回" style="visibility:hidden;">←</button>
+                <h1 id="pageTitle">游戏管理</h1>
+                <button class="icon-btn" id="addBtn" aria-label="新增">+</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-container">
+            <!-- Games Page -->
+            <section id="gamesPage" class="page active">
+                <div class="list-container" id="gamesList"></div>
+                <button class="mini-fab" id="checkInBtn" aria-label="今日打卡">✓</button>
+            </section>
+
+            <!-- Game Detail Page -->
+            <section id="gameDetailPage" class="page">
+                <div class="detail-form">
+                    <div class="form-group">
+                        <label for="gameName">游戏名称</label>
+                        <input type="text" id="gameName" placeholder="输入游戏名称" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>当前连击</label>
+                        <div class="streak-control">
+                            <button class="streak-btn" id="decreaseStreak" aria-label="减少连击">−</button>
+                            <span id="streakCount" aria-live="polite">0</span>
+                            <button class="streak-btn" id="increaseStreak" aria-label="增加连击">+</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="gameNotes">备注记录</label>
+                        <textarea id="gameNotes" placeholder="记录游戏心得..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn secondary" id="deleteGameBtn" style="display:none;">删除游戏</button>
+                        <button class="btn primary" id="saveGameBtn">保存</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Books Page -->
+            <section id="booksPage" class="page">
+                <div class="segmented-control">
+                    <button class="segment active" data-status="all">全部</button>
+                    <button class="segment" data-status="unread">未读</button>
+                    <button class="segment" data-status="reading">在读</button>
+                    <button class="segment" data-status="read">已读</button>
+                </div>
+                <div class="list-container" id="booksList"></div>
+                <button class="mini-fab" id="addBookBtn" aria-label="新增书籍">+</button>
+            </section>
+
+            <!-- Book Detail Page -->
+            <section id="bookDetailPage" class="page">
+                <div class="detail-form">
+                    <div class="form-group">
+                        <label for="bookTitle">书名</label>
+                        <input type="text" id="bookTitle" placeholder="输入书名" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookAuthor">作者</label>
+                        <input type="text" id="bookAuthor" placeholder="输入作者" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookProgress">进度</label>
+                        <div class="progress-slider">
+                            <input type="range" id="bookProgress" min="0" max="100" value="0" aria-label="阅读进度">
+                            <span id="progressValue" aria-live="polite">0%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookBookshelf">所属书单</label>
+                        <select id="bookBookshelf"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookNotes">笔记</label>
+                        <textarea id="bookNotes" placeholder="记录读书笔记..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn secondary" id="deleteBookBtn" style="display:none;">删除书籍</button>
+                        <button class="btn primary" id="saveBookBtn">保存</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bookshelves Page -->
+            <section id="bookshelvesPage" class="page">
+                <div class="list-container" id="bookshelvesList"></div>
+                <button class="mini-fab" id="addBookshelfBtn" aria-label="新增书单">+</button>
+            </section>
+
+            <!-- Bookshelf Detail Page -->
+            <section id="bookshelfDetailPage" class="page">
+                <div class="bookshelf-header">
+                    <h2 id="bookshelfName">书单名称</h2>
+                    <button class="icon-btn" id="editBookshelfBtn" aria-label="编辑书单名称">✎</button>
+                </div>
+                <div class="list-container" id="bookshelfBooksList"></div>
+                <div class="selection-bar hidden" id="selectionBar">
+                    <span id="selectedCount">0本已选</span>
+                    <button class="btn secondary" id="cancelSelectionBtn">取消</button>
+                    <button class="btn primary" id="moveSelectedBtn">移动到...</button>
+                </div>
+            </section>
+
+            <!-- Settings Page -->
+            <section id="settingsPage" class="page">
+                <div class="setting-group">
+                    <div class="setting-item">
+                        <span>深色模式</span>
+                        <button class="switch" id="darkModeToggle" role="switch" aria-checked="false" aria-label="深色模式"></button>
+                    </div>
+                    <div class="setting-item">
+                        <span>震动反馈</span>
+                        <button class="switch" id="hapticToggle" role="switch" aria-checked="true" aria-label="震动反馈"></button>
+                    </div>
+                </div>
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalHours">0</span>
+                        <span class="stat-label">累计阅读(小时)</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="longestStreak">0</span>
+                        <span class="stat-label">最长连击(天)</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Tab Bar -->
+        <nav class="tab-bar" role="tablist">
+            <button class="tab-item active" data-page="gamesPage" role="tab" aria-selected="true">
+                <span class="tab-icon">🎮</span>
+                <span class="tab-label">游戏</span>
+            </button>
+            <button class="tab-item" data-page="booksPage" role="tab" aria-selected="false">
+                <span class="tab-icon">📖</span>
+                <span class="tab-label">书库</span>
+            </button>
+            <button class="tab-item" data-page="bookshelvesPage" role="tab" aria-selected="false">
+                <span class="tab-icon">📚</span>
+                <span class="tab-label">书单</span>
+            </button>
+            <button class="tab-item" data-page="settingsPage" role="tab" aria-selected="false">
+                <span class="tab-icon">⚙️</span>
+                <span class="tab-label">设置</span>
+            </button>
+        </nav>
+
+        <!-- Toast -->
+        <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
